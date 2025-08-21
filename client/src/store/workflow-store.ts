@@ -18,6 +18,16 @@ interface WorkflowState {
   executionResult: ExecutionResult | null;
   isExecuting: boolean;
   
+  // API Keys
+  apiKeys: {
+    openai: string;
+    anthropic: string;
+  };
+  
+  // Collaboration
+  collaborators: Array<{ id: string; name: string; cursor?: { x: number; y: number } }>;
+  isCollaborating: boolean;
+  
   // Actions
   setSidebarCollapsed: (collapsed: boolean) => void;
   setSelectedBlock: (block: WorkflowBlock | null) => void;
@@ -40,6 +50,13 @@ interface WorkflowState {
     blocks: WorkflowBlock[]; 
     connections: Connection[] 
   }) => void;
+  
+  // API Key Actions
+  setApiKey: (provider: 'openai' | 'anthropic', key: string) => void;
+  
+  // Collaboration Actions
+  setCollaborators: (collaborators: Array<{ id: string; name: string; cursor?: { x: number; y: number } }>) => void;
+  setIsCollaborating: (collaborating: boolean) => void;
 }
 
 export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
@@ -58,6 +75,16 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
   connections: [],
   executionResult: null,
   isExecuting: false,
+  
+  // Initial API Keys
+  apiKeys: {
+    openai: localStorage.getItem('openai_api_key') || '',
+    anthropic: localStorage.getItem('anthropic_api_key') || '',
+  },
+  
+  // Initial Collaboration State
+  collaborators: [],
+  isCollaborating: false,
   
   // UI Actions
   setSidebarCollapsed: (collapsed: boolean) => set({ sidebarCollapsed: collapsed }),
@@ -127,4 +154,16 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
     executionResult: null,
     isExecuting: false,
   }),
+  
+  // API Key Actions
+  setApiKey: (provider: 'openai' | 'anthropic', key: string) => set((state) => {
+    const newApiKeys = { ...state.apiKeys, [provider]: key };
+    localStorage.setItem(`${provider}_api_key`, key);
+    return { apiKeys: newApiKeys };
+  }),
+  
+  // Collaboration Actions
+  setCollaborators: (collaborators: Array<{ id: string; name: string; cursor?: { x: number; y: number } }>) => 
+    set({ collaborators }),
+  setIsCollaborating: (collaborating: boolean) => set({ isCollaborating: collaborating }),
 }));

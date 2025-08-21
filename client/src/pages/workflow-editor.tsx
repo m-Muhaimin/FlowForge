@@ -8,12 +8,24 @@ import ComponentLibrary from '@/components/sidebar/component-library';
 import PropertiesPanel from '@/components/sidebar/properties-panel';
 import WorkflowCanvas from '@/components/canvas/workflow-canvas';
 import FloatingToolbox from '@/components/ui/floating-toolbox';
+import ApiKeysDialog from '@/components/dialogs/api-keys-dialog';
+import YamlImportDialog from '@/components/dialogs/yaml-import-dialog';
+import ExecutionDebugDialog from '@/components/dialogs/execution-debug-dialog';
+import TemplateMarketplaceDialog from '@/components/dialogs/template-marketplace-dialog';
+import CollaborationStatus from '@/components/collaboration/collaboration-status';
+import UserCursors from '@/components/collaboration/user-cursors';
+import { useCollaboration } from '@/hooks/use-collaboration';
+import { workflowToYAML } from '@/utils/yaml-converter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
   Play, 
   Save, 
   Download, 
+  Upload,
+  FileText,
+  Bug,
+  Store,
   User, 
   Settings,
   Moon,
@@ -26,17 +38,26 @@ export default function WorkflowEditor() {
   const { toast } = useToast();
   const [darkMode, setDarkMode] = useState(false);
   
+  // Generate user ID and name for collaboration
+  const userId = useState(() => `user_${Math.random().toString(36).substring(2)}`)[0];
+  const userName = useState(() => `User ${Math.floor(Math.random() * 1000)}`)[0];
+  
   const {
     workflowId,
     workflowName,
     blocks,
     connections,
     isExecuting,
+    apiKeys,
+    executionResult,
     loadWorkflow,
     setWorkflowName,
     setIsExecuting,
     setExecutionResult
   } = useWorkflowStore();
+
+  // Initialize collaboration
+  const collaboration = useCollaboration(workflowId, userId, userName);
 
   // Load workflow if ID provided in URL
   const { data: workflow, isLoading } = useQuery({
@@ -82,7 +103,11 @@ export default function WorkflowEditor() {
       if (!workflowId) {
         throw new Error('No workflow to execute');
       }
-      return apiRequest('POST', `/api/workflows/${workflowId}/execute`, {});
+      return apiRequest('POST', `/api/workflows/${workflowId}/execute`, {
+        apiKeys,
+        variables: {},
+        input: 'Hello, please help me get started with this workflow.'
+      });
     },
     onMutate: () => {
       setIsExecuting(true);
@@ -141,10 +166,22 @@ export default function WorkflowEditor() {
       });
       return;
     }
+    
+    // Check if we have required API keys for AI blocks
+    const hasAIBlocks = blocks.some(block => block.type === 'agent');
+    if (hasAIBlocks && !apiKeys.openai && !apiKeys.anthropic) {
+      toast({
+        title: "API Keys Required",
+        description: "Configure your AI API keys to execute workflows with Agent blocks.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     executeWorkflowMutation.mutate();
   };
 
-  const handleExport = () => {
+  const handleExportJSON = () => {
     const exportData = {
       name: workflowName,
       blocks,
@@ -168,6 +205,37 @@ export default function WorkflowEditor() {
       title: "Workflow Exported",
       description: "Your workflow has been downloaded as JSON.",
     });
+  };
+
+  const handleExportYAML = () => {
+    try {
+      const yamlContent = workflowToYAML(workflowName, blocks, connections, {
+        description: `Workflow with ${blocks.length} blocks`,
+        author: 'FlowBuilder User',
+        tags: ['ai', 'workflow', 'automation'],
+      });
+
+      const dataBlob = new Blob([yamlContent], { type: 'text/yaml' });
+      const url = URL.createObjectURL(dataBlob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${workflowName.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.yaml`;
+      link.click();
+      
+      URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Workflow Exported",
+        description: "Your workflow has been downloaded as YAML.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Export Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   if (isLoading) {
@@ -215,15 +283,32 @@ export default function WorkflowEditor() {
             <Save className="w-4 h-4 mr-1.5" />
             {saveWorkflowMutation.isPending ? 'Saving...' : 'Save'}
           </Button>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={handleExport}
-            data-testid="button-export"
-          >
-            <Download className="w-4 h-4 mr-1.5" />
-            Export
-          </Button>
+          <div className="flex items-center space-x-1">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={handleExportJSON}
+              data-testid="button-export-json"
+            >
+              <Download className="w-4 h-4 mr-1.5" />
+              JSON
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={handleExportYAML}
+              data-testid="button-export-yaml"
+            >
+              <FileText className="w-4 h-4 mr-1.5" />
+              YAML
+            </Button>
+            <YamlImportDialog>
+              <Button variant="ghost" size="sm" data-testid="button-import-yaml">
+                <Upload className="w-4 h-4 mr-1.5" />
+                Import
+              </Button>
+            </YamlImportDialog>
+          </div>
           <div className="w-px h-6 bg-border"></div>
           <Button 
             onClick={handleExecute}
@@ -233,6 +318,25 @@ export default function WorkflowEditor() {
             <Play className="w-4 h-4 mr-1.5" />
             {isExecuting ? 'Running...' : 'Run Workflow'}
           </Button>
+          {executionResult && (
+            <ExecutionDebugDialog executionId={executionResult.id}>
+              <Button variant="ghost" size="sm" data-testid="button-debug">
+                <Bug className="w-4 h-4 mr-1.5" />
+                Debug
+              </Button>
+            </ExecutionDebugDialog>
+          )}
+          <TemplateMarketplaceDialog>
+            <Button variant="ghost" size="sm" data-testid="button-templates">
+              <Store className="w-4 h-4 mr-1.5" />
+              Templates
+            </Button>
+          </TemplateMarketplaceDialog>
+          <ApiKeysDialog>
+            <Button variant="ghost" size="sm" data-testid="button-api-keys">
+              <Settings className="w-4 h-4" />
+            </Button>
+          </ApiKeysDialog>
           <Button
             variant="ghost"
             size="sm"
@@ -244,6 +348,8 @@ export default function WorkflowEditor() {
           <Button variant="ghost" size="sm" data-testid="button-user">
             <User className="w-4 h-4" />
           </Button>
+          <div className="w-px h-6 bg-border"></div>
+          <CollaborationStatus />
         </div>
       </nav>
 
@@ -254,6 +360,7 @@ export default function WorkflowEditor() {
         <div className="flex-1 relative">
           <WorkflowCanvas />
           <FloatingToolbox />
+          <UserCursors />
         </div>
         
         <PropertiesPanel />
