@@ -1,0 +1,31 @@
+Warning: Function components cannot be given refs. Attempts to access this ref will fail. Did you mean to use React.forwardRef()?
+
+Check the render method of `Primitive.button.SlotClone`.
+    at Badge (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/src/components/ui/badge.tsx:35:18)
+    at https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=23e35387:79:13
+    at https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=23e35387:56:13
+    at https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=23e35387:42:13
+    at https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=23e35387:79:13
+    at https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=23e35387:56:13
+    at https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=23e35387:42:13
+    at https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AKNI4ERO.js?v=23e35387:1929:13
+    at https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=23e35387:199:13
+    at Provider (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=23e35387:38:15)
+    at Provider (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=23e35387:38:15)
+    at Popper (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AKNI4ERO.js?v=23e35387:1921:11)
+    at Tooltip (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=23e35387:108:5)
+    at div
+    at Provider (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=23e35387:38:15)
+    at TooltipProvider (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=23e35387:64:5)
+    at CollaborationStatus (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/src/components/collaboration/collaboration-status.tsx:26:46)
+    at div
+    at nav
+    at div
+    at WorkflowEditor (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/src/pages/workflow-editor.tsx:54:18)
+    at Route (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=23e35387:323:16)
+    at Switch (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=23e35387:379:17)
+    at Router
+    at Provider (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=23e35387:38:15)
+    at TooltipProvider (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=23e35387:64:5)
+    at QueryClientProvider (https://4877ca91-dc17-4a97-9edb-aa7f53780dc6-00-38u2aixqo5s30.riker.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=23e35387:2805:3)
+    at App
