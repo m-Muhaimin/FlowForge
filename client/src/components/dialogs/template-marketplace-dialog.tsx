@@ -49,7 +49,7 @@ interface TemplateMarketplaceDialogProps {
   children: React.ReactNode;
 }
 
-// Mock template data - in a real app, this would come from an API
+// Functional template workflows with real blocks and connections
 const mockTemplates: WorkflowTemplate[] = [
   {
     id: 'template-1',
@@ -61,8 +61,81 @@ const mockTemplates: WorkflowTemplate[] = [
     downloads: 1247,
     rating: 4.8,
     created: '2024-01-15',
-    blocks: [],
-    connections: [],
+    blocks: [
+      {
+        id: 'start-1',
+        type: 'agent',
+        position: { x: 100, y: 100 },
+        data: {
+          name: 'Sentiment Analyzer',
+          config: {
+            model: 'gpt-4-turbo',
+            systemPrompt: 'You are a sentiment analysis expert. Analyze the customer message and determine if it\'s positive, negative, or neutral. Also identify if it\'s urgent. Respond with: SENTIMENT: [positive/negative/neutral], URGENT: [yes/no], SUMMARY: [brief summary]',
+            temperature: 0.3,
+            maxTokens: 150
+          }
+        }
+      },
+      {
+        id: 'condition-1',
+        type: 'condition',
+        position: { x: 400, y: 100 },
+        data: {
+          name: 'Route by Urgency',
+          config: {
+            condition: 'input.includes("URGENT: yes")',
+            trueOutput: 'PRIORITY_ESCALATION',
+            falseOutput: 'STANDARD_RESPONSE'
+          }
+        }
+      },
+      {
+        id: 'agent-2',
+        type: 'agent',
+        position: { x: 700, y: 50 },
+        data: {
+          name: 'Priority Support Agent',
+          config: {
+            model: 'gpt-4-turbo',
+            systemPrompt: 'You are a senior customer support agent handling urgent issues. Provide immediate assistance with empathy and clear action steps. Keep responses professional and solution-focused.',
+            temperature: 0.7,
+            maxTokens: 300
+          }
+        }
+      },
+      {
+        id: 'agent-3',
+        type: 'agent',
+        position: { x: 700, y: 200 },
+        data: {
+          name: 'Standard Support Agent',
+          config: {
+            model: 'gpt-3.5-turbo',
+            systemPrompt: 'You are a helpful customer support agent. Provide clear and friendly assistance to customer inquiries. Be thorough but concise.',
+            temperature: 0.8,
+            maxTokens: 250
+          }
+        }
+      },
+      {
+        id: 'response-1',
+        type: 'response',
+        position: { x: 1000, y: 125 },
+        data: {
+          name: 'Final Response',
+          config: {
+            template: 'Support Response:\n\n{{input}}\n\n---\nTicket ID: {{timestamp}}\nProcessed via FlowBuilder'
+          }
+        }
+      }
+    ],
+    connections: [
+      { id: 'conn-1', source: 'start-1', target: 'condition-1' },
+      { id: 'conn-2', source: 'condition-1', target: 'agent-2' },
+      { id: 'conn-3', source: 'condition-1', target: 'agent-3' },
+      { id: 'conn-4', source: 'agent-2', target: 'response-1' },
+      { id: 'conn-5', source: 'agent-3', target: 'response-1' }
+    ],
     featured: true,
   },
   {
@@ -75,8 +148,66 @@ const mockTemplates: WorkflowTemplate[] = [
     downloads: 892,
     rating: 4.6,
     created: '2024-01-20',
-    blocks: [],
-    connections: [],
+    blocks: [
+      {
+        id: 'agent-1',
+        type: 'agent',
+        position: { x: 100, y: 100 },
+        data: {
+          name: 'Topic Researcher',
+          config: {
+            model: 'gpt-4-turbo',
+            systemPrompt: 'You are a content researcher. Given a topic, provide key points, current trends, and interesting angles to explore. Format as: MAIN_POINTS: [list], TRENDS: [list], ANGLES: [list]',
+            temperature: 0.6,
+            maxTokens: 400
+          }
+        }
+      },
+      {
+        id: 'agent-2',
+        type: 'agent',
+        position: { x: 400, y: 100 },
+        data: {
+          name: 'Content Writer',
+          config: {
+            model: 'gpt-4-turbo',
+            systemPrompt: 'You are a skilled content writer. Using the research provided, write engaging, well-structured content. Include an attention-grabbing headline, clear sections, and a strong conclusion.',
+            temperature: 0.8,
+            maxTokens: 800
+          }
+        }
+      },
+      {
+        id: 'agent-3',
+        type: 'agent',
+        position: { x: 700, y: 100 },
+        data: {
+          name: 'SEO Optimizer',
+          config: {
+            model: 'gpt-3.5-turbo',
+            systemPrompt: 'You are an SEO expert. Review the content and suggest improvements for search engine optimization. Add meta description, keywords, and structural improvements.',
+            temperature: 0.5,
+            maxTokens: 300
+          }
+        }
+      },
+      {
+        id: 'response-1',
+        type: 'response',
+        position: { x: 1000, y: 100 },
+        data: {
+          name: 'Final Content',
+          config: {
+            template: '# Generated Content\n\n{{input}}\n\n---\n*Generated by FlowBuilder Content Creation Workflow*\n*Date: {{timestamp}}*'
+          }
+        }
+      }
+    ],
+    connections: [
+      { id: 'conn-1', source: 'agent-1', target: 'agent-2' },
+      { id: 'conn-2', source: 'agent-2', target: 'agent-3' },
+      { id: 'conn-3', source: 'agent-3', target: 'response-1' }
+    ],
     featured: true,
   },
   {
@@ -89,8 +220,116 @@ const mockTemplates: WorkflowTemplate[] = [
     downloads: 634,
     rating: 4.4,
     created: '2024-01-25',
-    blocks: [],
-    connections: [],
+    blocks: [
+      {
+        id: 'function-1',
+        type: 'function',
+        position: { x: 100, y: 100 },
+        data: {
+          name: 'Data Validator',
+          config: {
+            language: 'javascript',
+            code: `// Validate and clean input data
+const data = typeof input === 'string' ? input.split(',') : input;
+const cleaned = data.map(item => item.toString().trim()).filter(item => item.length > 0);
+const numbers = cleaned.map(item => parseFloat(item)).filter(n => !isNaN(n));
+return {
+  original_count: data.length,
+  cleaned_count: cleaned.length,
+  valid_numbers: numbers,
+  validation_passed: numbers.length > 0
+};`
+          }
+        }
+      },
+      {
+        id: 'condition-1',
+        type: 'condition',
+        position: { x: 400, y: 100 },
+        data: {
+          name: 'Check Data Quality',
+          config: {
+            condition: 'input.validation_passed === true',
+            trueOutput: 'PROCEED_WITH_ANALYSIS',
+            falseOutput: 'DATA_QUALITY_ERROR'
+          }
+        }
+      },
+      {
+        id: 'function-2',
+        type: 'function',
+        position: { x: 700, y: 50 },
+        data: {
+          name: 'Statistical Analyzer',
+          config: {
+            language: 'javascript',
+            code: `// Perform statistical analysis
+const numbers = input.valid_numbers;
+const sum = numbers.reduce((a, b) => a + b, 0);
+const mean = sum / numbers.length;
+const sorted = numbers.sort((a, b) => a - b);
+const median = sorted.length % 2 === 0 
+  ? (sorted[sorted.length/2-1] + sorted[sorted.length/2]) / 2 
+  : sorted[Math.floor(sorted.length/2)];
+const variance = numbers.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / numbers.length;
+const stdDev = Math.sqrt(variance);
+
+return {
+  count: numbers.length,
+  sum: sum,
+  mean: mean.toFixed(2),
+  median: median.toFixed(2),
+  std_dev: stdDev.toFixed(2),
+  min: Math.min(...numbers),
+  max: Math.max(...numbers)
+};`
+          }
+        }
+      },
+      {
+        id: 'agent-1',
+        type: 'agent',
+        position: { x: 1000, y: 50 },
+        data: {
+          name: 'Insights Generator',
+          config: {
+            model: 'gpt-4-turbo',
+            systemPrompt: 'You are a data analyst. Given statistical results, provide clear insights and recommendations. Explain what the numbers mean in plain language.',
+            temperature: 0.7,
+            maxTokens: 400
+          }
+        }
+      },
+      {
+        id: 'response-1',
+        type: 'response',
+        position: { x: 700, y: 200 },
+        data: {
+          name: 'Error Response',
+          config: {
+            template: 'Data Quality Error: The provided data could not be processed. Please ensure you provide valid numeric data separated by commas.'
+          }
+        }
+      },
+      {
+        id: 'response-2',
+        type: 'response',
+        position: { x: 1300, y: 50 },
+        data: {
+          name: 'Analysis Report',
+          config: {
+            template: '# Data Analysis Report\n\n{{input}}\n\n---\n*Analysis completed by FlowBuilder Data Pipeline*\n*Timestamp: {{timestamp}}*'
+          }
+        }
+      }
+    ],
+    connections: [
+      { id: 'conn-1', source: 'function-1', target: 'condition-1' },
+      { id: 'conn-2', source: 'condition-1', target: 'function-2' },
+      { id: 'conn-3', source: 'condition-1', target: 'response-1' },
+      { id: 'conn-4', source: 'function-2', target: 'agent-1' },
+      { id: 'conn-5', source: 'agent-1', target: 'response-2' }
+    ],
     featured: false,
   },
   {
