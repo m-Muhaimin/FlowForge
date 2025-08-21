@@ -381,7 +381,7 @@ export default function TemplateMarketplaceDialog({ children }: TemplateMarketpl
   });
 
   const featuredTemplates = filteredTemplates.filter(template => template.featured);
-  const categories = [...new Set(mockTemplates.map(t => t.category))];
+  const categories = Array.from(new Set(mockTemplates.map(t => t.category)));
 
   const handleUseTemplate = (template: WorkflowTemplate) => {
     try {

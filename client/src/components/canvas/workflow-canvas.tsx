@@ -55,9 +55,10 @@ export default function WorkflowCanvas() {
     });
   }, [addBlock, canvasOffset, canvasZoom, toast]);
 
-  // Handle canvas drag for panning
+  // Handle canvas drag for panning (optimized)
   const handleCanvasMouseDown = useCallback((e: React.MouseEvent) => {
     if (currentTool === 'pan' || e.button === 1) { // Middle mouse button
+      e.preventDefault();
       setIsDraggingCanvas(true);
       setDragStart({ x: e.clientX, y: e.clientY });
       setSelectedBlock(null);
@@ -65,21 +66,27 @@ export default function WorkflowCanvas() {
   }, [currentTool, setSelectedBlock]);
 
   const handleCanvasMouseMove = useCallback((e: React.MouseEvent) => {
-    if (isDraggingCanvas) {
+    if (isDraggingCanvas && dragStart) {
+      e.preventDefault();
       const deltaX = e.clientX - dragStart.x;
       const deltaY = e.clientY - dragStart.y;
       
-      setCanvasOffset({
-        x: canvasOffset.x + deltaX,
-        y: canvasOffset.y + deltaY,
+      // Use requestAnimationFrame for smooth panning
+      requestAnimationFrame(() => {
+        setCanvasOffset(prev => ({
+          x: prev.x + deltaX,
+          y: prev.y + deltaY,
+        }));
       });
       
       setDragStart({ x: e.clientX, y: e.clientY });
     }
-  }, [isDraggingCanvas, dragStart, canvasOffset, setCanvasOffset]);
+  }, [isDraggingCanvas, dragStart, setCanvasOffset]);
 
-  const handleCanvasMouseUp = useCallback(() => {
+  const handleCanvasMouseUp = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
     setIsDraggingCanvas(false);
+    setDragStart({ x: 0, y: 0 });
   }, []);
 
   // Zoom controls
@@ -109,18 +116,28 @@ export default function WorkflowCanvas() {
     return `M ${sourceX} ${sourceY} C ${control1X} ${sourceY}, ${control2X} ${targetY}, ${targetX} ${targetY}`;
   };
 
-  // Update connections when blocks move
+  // Memoized connection paths to avoid recalculation on every render
+  const connectionPaths = useCallback(() => {
+    return connections.map(conn => ({
+      id: conn.id,
+      path: generateConnectionPath(conn)
+    }));
+  }, [blocks, connections]);
+
+  // Update connections when blocks move (optimized)
   useEffect(() => {
-    if (svgRef.current) {
+    if (svgRef.current && connections.length > 0) {
       const paths = svgRef.current.querySelectorAll('.connection-line');
-      connections.forEach((conn: Connection, index: number) => {
-        const path = paths[index];
-        if (path) {
-          path.setAttribute('d', generateConnectionPath(conn));
+      const calculatedPaths = connectionPaths();
+      
+      calculatedPaths.forEach(({ path }, index) => {
+        const pathElement = paths[index] as SVGPathElement;
+        if (pathElement && path) {
+          pathElement.setAttribute('d', path);
         }
       });
     }
-  }, [blocks, connections]);
+  }, [connectionPaths]);
 
   return (
     <div 
@@ -136,9 +153,11 @@ export default function WorkflowCanvas() {
         onMouseDown={handleCanvasMouseDown}
         onMouseMove={handleCanvasMouseMove}
         onMouseUp={handleCanvasMouseUp}
+        onMouseLeave={handleCanvasMouseUp}
         style={{
           transform: `translate(${canvasOffset.x}px, ${canvasOffset.y}px) scale(${canvasZoom})`,
           transformOrigin: '0 0',
+          willChange: 'transform',
         }}
         data-testid="canvas-container"
       >

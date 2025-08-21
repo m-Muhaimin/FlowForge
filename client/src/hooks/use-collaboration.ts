@@ -115,16 +115,16 @@ export function useCollaboration(workflowId: string | null, userId: string, user
             break;
             
           case 'user-joined':
-            setCollaborators((prev) => [...prev, data.user as CollaborationUser]);
+            setCollaborators((prev: CollaborationUser[]) => [...prev, data.user as CollaborationUser]);
             break;
             
           case 'user-left':
-            setCollaborators((prev) => prev.filter(user => user.id !== data.userId));
+            setCollaborators((prev: CollaborationUser[]) => prev.filter((user: CollaborationUser) => user.id !== data.userId));
             break;
             
           case 'cursor-updated':
-            setCollaborators((prev) => 
-              prev.map(user => 
+            setCollaborators((prev: CollaborationUser[]) => 
+              prev.map((user: CollaborationUser) => 
                 user.id === data.userId 
                   ? { ...user, cursor: data.cursor }
                   : user

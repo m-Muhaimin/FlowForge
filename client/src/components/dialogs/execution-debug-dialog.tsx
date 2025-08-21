@@ -70,8 +70,8 @@ export default function ExecutionDebugDialog({ children, executionId }: Executio
     queryKey: ['/api/executions', executionId],
     queryFn: () => executionId ? apiRequest('GET', `/api/executions/${executionId}`) : null,
     enabled: isOpen && !!executionId,
-    refetchInterval: execution?.status === 'running' ? 1000 : false,
-  });
+    refetchInterval: (data: any) => data?.status === 'running' ? 1000 : false,
+  }) as { data: WorkflowExecutionResult | undefined; isLoading: boolean };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
